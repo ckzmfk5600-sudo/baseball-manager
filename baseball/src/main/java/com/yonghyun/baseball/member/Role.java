@@ -1,0 +1,5 @@
+package com.yonghyun.baseball.member;
+
+public enum Role {
+    MANAGER, MEMBER
+}
