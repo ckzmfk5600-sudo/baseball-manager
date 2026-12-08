@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.fee;
 
+import com.yonghyun.baseball.member.MemberResponse;
 import java.util.List;
 
 public record FeeStatusResponse(
@@ -7,8 +8,8 @@ public record FeeStatusResponse(
         int amount,
         int memberCount,
         int paidCount,
-        int collectedAmount,   // 걷힌 금액
-        int expectedAmount,    // 다 걷으면 되는 금액
-        List<String> paid,
-        List<String> unpaid
+        int collectedAmount,
+        int expectedAmount,
+        List<MemberResponse> paid,
+        List<MemberResponse> unpaid
 ) {}

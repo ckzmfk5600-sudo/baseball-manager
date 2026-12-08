@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
-
+import com.yonghyun.baseball.member.MemberResponse;
 @Service
 @RequiredArgsConstructor
 public class FeeService {
@@ -66,11 +66,11 @@ public class FeeService {
         Long teamId = fee.getTeam().getId();
 
         List<Payment> payments = paymentRepository.findByFeeId(feeId);
-        List<String> paid = payments.stream()
-                .map(p -> p.getMember().getName())
+        List<MemberResponse> paid = payments.stream()
+                .map(p -> MemberResponse.from(p.getMember()))
                 .toList();
-        List<String> unpaid = memberRepository.findUnpaidMembers(teamId, feeId).stream()
-                .map(Member::getName)
+        List<MemberResponse> unpaid = memberRepository.findUnpaidMembers(teamId, feeId).stream()
+                .map(MemberResponse::from)
                 .toList();
 
         int memberCount = paid.size() + unpaid.size();
