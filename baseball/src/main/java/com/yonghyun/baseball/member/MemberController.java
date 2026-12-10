@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.member;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -12,7 +13,7 @@ public class MemberController {
     private final MemberService memberService;
 
     @PostMapping("/members")
-    public MemberResponse join(@RequestBody MemberJoinRequest request) {
+    public MemberResponse join(@Valid @RequestBody MemberJoinRequest request) {
         return memberService.join(request);
     }
 

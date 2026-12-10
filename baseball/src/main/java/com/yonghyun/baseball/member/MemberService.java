@@ -19,9 +19,13 @@ public class MemberService {
         Team team = teamRepository.findByInviteCode(request.inviteCode())
                 .orElseThrow(() -> new IllegalArgumentException("없는 초대 코드입니다."));
 
-        Role role = (request.role() == null) ? Role.MEMBER : request.role();
-        Member member = memberRepository.save(
-                new Member(team, request.name(), request.backNumber(), role, request.position()));
+        if (memberRepository.existsByTeamIdAndName(team.getId(), request.name())) {
+            throw new IllegalStateException("이미 같은 이름의 팀원이 있습니다.");
+        }
+
+        // 가입은 항상 일반 팀원
+        Member member = memberRepository.save(new Member(team, request.name(),
+                request.backNumber(), Role.MEMBER, request.position()));
         return MemberResponse.from(member);
     }
 

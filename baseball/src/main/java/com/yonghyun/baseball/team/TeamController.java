@@ -2,6 +2,7 @@ package com.yonghyun.baseball.team;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/teams")
@@ -11,7 +12,7 @@ public class TeamController {
     private final TeamService teamService;
 
     @PostMapping
-    public TeamResponse create(@RequestBody TeamCreateRequest request) {
+    public TeamCreateResponse create(@Valid @RequestBody TeamCreateRequest request) {
         return teamService.create(request);
     }
 

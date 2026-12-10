@@ -13,8 +13,9 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             where m.team.id = :teamId
               and not exists (
                   select p from Payment p
-                  where p.fee.id = :feeId and p.member = m
+                  where p.fee.id = :feeId and p.member = m 
               )
             """)
     List<Member> findUnpaidMembers(@Param("teamId") Long teamId, @Param("feeId") Long feeId);
+    boolean existsByTeamIdAndName(Long teamId, String name);
 }

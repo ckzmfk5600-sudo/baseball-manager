@@ -4,23 +4,32 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
-
+import com.yonghyun.baseball.member.Member;
+import com.yonghyun.baseball.member.MemberRepository;
+import com.yonghyun.baseball.member.MemberResponse;
+import com.yonghyun.baseball.member.Role;
 @Service
 @RequiredArgsConstructor
 public class TeamService {
 
     private final TeamRepository teamRepository;
+    private final MemberRepository memberRepository;
 
     @Transactional
-    public TeamResponse create(TeamCreateRequest request) {
+    public TeamCreateResponse create(TeamCreateRequest request) {
         String code;
         do {
             code = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-        } while (teamRepository.existsByInviteCode(code));   // 중복이면 다시 생성
+        } while (teamRepository.existsByInviteCode(code));
 
         Team team = teamRepository.save(new Team(request.name(), code));
-        return TeamResponse.from(team);
+        // 팀을 만든 사람은 자동으로 총무
+        Member manager = memberRepository.save(new Member(team, request.managerName(),
+                request.backNumber(), Role.MANAGER, request.position()));
+
+        return new TeamCreateResponse(TeamResponse.from(team), MemberResponse.from(manager));
     }
+
 
     @Transactional(readOnly = true)
     public TeamResponse findByInviteCode(String inviteCode) {
