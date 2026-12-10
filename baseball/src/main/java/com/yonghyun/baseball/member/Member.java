@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Member {
 
+    private String pinHash;   // 암호화된 PIN
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,5 +38,8 @@ public class Member {
         this.backNumber = backNumber;
         this.role = role;
         this.position = position;
+    }
+    public void changePin(String pinHash) {
+        this.pinHash = pinHash;
     }
 }

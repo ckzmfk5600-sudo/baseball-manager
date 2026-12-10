@@ -6,13 +6,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 @RequiredArgsConstructor
 public class MemberService {
 
+
     private final MemberRepository memberRepository;
     private final TeamRepository teamRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public MemberResponse join(MemberJoinRequest request) {
@@ -26,7 +29,9 @@ public class MemberService {
         // 가입은 항상 일반 팀원
         Member member = memberRepository.save(new Member(team, request.name(),
                 request.backNumber(), Role.MEMBER, request.position()));
+        member.changePin(passwordEncoder.encode(request.pin()));
         return MemberResponse.from(member);
+
     }
 
     @Transactional(readOnly = true)

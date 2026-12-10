@@ -8,12 +8,14 @@ import com.yonghyun.baseball.member.Member;
 import com.yonghyun.baseball.member.MemberRepository;
 import com.yonghyun.baseball.member.MemberResponse;
 import com.yonghyun.baseball.member.Role;
+import org.springframework.security.crypto.password.PasswordEncoder;
 @Service
 @RequiredArgsConstructor
 public class TeamService {
 
     private final TeamRepository teamRepository;
     private final MemberRepository memberRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public TeamCreateResponse create(TeamCreateRequest request) {
@@ -26,6 +28,7 @@ public class TeamService {
         // 팀을 만든 사람은 자동으로 총무
         Member manager = memberRepository.save(new Member(team, request.managerName(),
                 request.backNumber(), Role.MANAGER, request.position()));
+        manager.changePin(passwordEncoder.encode(request.pin()));
 
         return new TeamCreateResponse(TeamResponse.from(team), MemberResponse.from(manager));
     }
