@@ -42,4 +42,12 @@ public class Member {
     public void changePin(String pinHash) {
         this.pinHash = pinHash;
     }
+
+    public boolean isManager() {
+        return role == Role.MANAGER;
+    }
+
+    public boolean isSameTeam(Long teamId) {
+        return team.getId().equals(teamId);
+    }
 }

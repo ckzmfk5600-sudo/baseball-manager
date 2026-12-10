@@ -1,5 +1,8 @@
 package com.yonghyun.baseball.fee;
 
+import com.yonghyun.baseball.common.ForbiddenException;
+import com.yonghyun.baseball.common.LoginMember;
+import com.yonghyun.baseball.member.Member;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -12,7 +15,11 @@ public class FeeController {
     private final FeeService feeService;
 
     @PostMapping("/teams/{teamId}/fees")
-    public FeeResponse create(@PathVariable Long teamId, @RequestBody FeeCreateRequest request) {
+    public FeeResponse create(@PathVariable Long teamId, @RequestBody FeeCreateRequest request,
+                              @LoginMember Member me) {
+        if (!me.isSameTeam(teamId) || !me.isManager()) {
+            throw new ForbiddenException("총무만 회비를 등록할 수 있어요.");
+        }
         return feeService.create(teamId, request);
     }
 
@@ -22,15 +29,17 @@ public class FeeController {
     }
 
     @PostMapping("/fees/{feeId}/payments")
-    public void pay(@PathVariable Long feeId, @RequestBody PaymentRequest request) {
+    public void pay(@PathVariable Long feeId, @RequestBody PaymentRequest request,
+                    @LoginMember Member me) {
+        feeService.checkManager(feeId, me);
         feeService.pay(feeId, request);
     }
-
     @DeleteMapping("/fees/{feeId}/payments/{memberId}")
-    public void cancel(@PathVariable Long feeId, @PathVariable Long memberId) {
+    public void cancel(@PathVariable Long feeId, @PathVariable Long memberId,
+                       @LoginMember Member me) {
+        feeService.checkManager(feeId, me);
         feeService.cancelPayment(feeId, memberId);
     }
-
     @GetMapping("/fees/{feeId}/status")
     public FeeStatusResponse status(@PathVariable Long feeId) {
         return feeService.status(feeId);

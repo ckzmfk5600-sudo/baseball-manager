@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.fee;
 
+import com.yonghyun.baseball.common.ForbiddenException;
 import com.yonghyun.baseball.member.Member;
 import com.yonghyun.baseball.member.MemberRepository;
 import com.yonghyun.baseball.team.Team;
@@ -34,6 +35,15 @@ public class FeeService {
         return feeRepository.findByTeamIdOrderByYearMonthDesc(teamId).stream()
                 .map(FeeResponse::from)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public void checkManager(Long feeId, Member me) {
+        Fee fee = feeRepository.findById(feeId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 회비입니다."));
+        if (!me.isSameTeam(fee.getTeam().getId()) || !me.isManager()) {
+            throw new ForbiddenException("총무만 납부 처리를 할 수 있어요.");
+        }
     }
 
     @Transactional
