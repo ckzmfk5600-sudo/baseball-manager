@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.auth;
 
+import com.yonghyun.baseball.common.ForbiddenException;
 import com.yonghyun.baseball.common.JwtProvider;
 import com.yonghyun.baseball.member.Member;
 import com.yonghyun.baseball.member.MemberRepository;
@@ -35,5 +36,29 @@ public class AuthService {
 
         String token = jwtProvider.createToken(member.getId());
         return new LoginResponse(token, MemberResponse.from(member));
+    }
+
+    @Transactional
+    public void changePin(Member me, PinChangeRequest request) {
+        // 트랜잭션 안에서 다시 조회해야 변경 감지로 저장돼요
+        Member member = memberRepository.findById(me.getId())
+                .orElseThrow(() -> new IllegalArgumentException("없는 팀원입니다."));
+
+        if (member.getPinHash() == null
+                || !passwordEncoder.matches(request.currentPin(), member.getPinHash())) {
+            throw new IllegalArgumentException("현재 PIN이 맞지 않습니다.");
+        }
+        member.changePin(passwordEncoder.encode(request.newPin()));
+    }
+
+    @Transactional
+    public void resetPin(Long memberId, Member me) {
+        Member target = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 팀원입니다."));
+
+        if (!me.isManager() || !me.isSameTeam(target.getTeam().getId())) {
+            throw new ForbiddenException("총무만 팀원 PIN을 초기화할 수 있어요.");
+        }
+        target.changePin(null);   // 비워두면 다음 로그인 때 새로 설정
     }
 }
