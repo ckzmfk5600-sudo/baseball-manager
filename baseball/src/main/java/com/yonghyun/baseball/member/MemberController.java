@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.member;
 
+import com.yonghyun.baseball.common.LoginMember;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -25,5 +26,12 @@ public class MemberController {
     @DeleteMapping("/members/{memberId}")
     public void delete(@PathVariable Long memberId) {
         memberService.delete(memberId);
+    }
+
+    @PutMapping("/members/{memberId}/role")
+    public MemberResponse changeRole(@PathVariable Long memberId,
+                                     @RequestBody RoleChangeRequest request,
+                                     @LoginMember Member me) {
+        return memberService.changeRole(memberId, request, me);
     }
 }

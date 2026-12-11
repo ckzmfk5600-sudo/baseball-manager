@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.member;
 
+import com.yonghyun.baseball.common.ForbiddenException;
 import com.yonghyun.baseball.team.Team;
 import com.yonghyun.baseball.team.TeamRepository;
 import lombok.RequiredArgsConstructor;
@@ -46,5 +47,20 @@ public class MemberService {
     @Transactional
     public void delete(Long memberId) {
         memberRepository.deleteById(memberId);
+    }
+
+    @Transactional
+    public MemberResponse changeRole(Long memberId, RoleChangeRequest request, Member me) {
+        Member target = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 팀원입니다."));
+
+        if (!me.isManager() || !me.isSameTeam(target.getTeam().getId())) {
+            throw new ForbiddenException("총무만 역할을 바꿀 수 있어요.");
+        }
+        if (target.isManager() || request.role() == Role.MANAGER) {
+            throw new IllegalStateException("총무 역할은 바꿀 수 없어요.");
+        }
+        target.changeRole(request.role());
+        return MemberResponse.from(target);
     }
 }

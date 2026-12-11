@@ -6,6 +6,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+
+
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -27,7 +29,7 @@ public class Member {
     private Integer backNumber;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "varchar(20)")
     private Role role;
 
     private String position;
@@ -49,5 +51,9 @@ public class Member {
 
     public boolean isSameTeam(Long teamId) {
         return team.getId().equals(teamId);
+    }
+
+    public void changeRole(Role role) {
+        this.role = role;
     }
 }
