@@ -37,5 +37,14 @@ public class Game {
         this.gameDate = gameDate;
         this.place = place;
         this.voteDeadline = voteDeadline;
+
+
+    }
+    public void update(String opponent, LocalDateTime gameDate,
+                       String place, LocalDateTime voteDeadline) {
+        this.opponent = opponent;
+        this.gameDate = gameDate;
+        this.place = place;
+        this.voteDeadline = voteDeadline;
     }
 }
