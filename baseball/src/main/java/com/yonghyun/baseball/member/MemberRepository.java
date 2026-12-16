@@ -18,4 +18,6 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
             """)
     List<Member> findUnpaidMembers(@Param("teamId") Long teamId, @Param("feeId") Long feeId);
     boolean existsByTeamIdAndName(Long teamId, String name);
+
+    List<Member> findAllByFcmToken(String fcmToken);
 }

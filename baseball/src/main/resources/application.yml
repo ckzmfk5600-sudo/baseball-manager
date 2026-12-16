@@ -9,3 +9,6 @@ spring:
     show-sql: true
 jwt:
     secret: ${JWT_SECRET}
+
+firebase:
+  key-path: ${FIREBASE_KEY_PATH:}

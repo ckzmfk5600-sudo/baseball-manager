@@ -15,6 +15,8 @@ public class Member {
 
     private String pinHash;   // 암호화된 PIN
 
+    private String fcmToken;   // 이 팀원 폰의 알림 주소
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -55,5 +57,9 @@ public class Member {
 
     public void changeRole(Role role) {
         this.role = role;
+    }
+
+    public void updateFcmToken(String fcmToken) {
+        this.fcmToken = fcmToken;
     }
 }

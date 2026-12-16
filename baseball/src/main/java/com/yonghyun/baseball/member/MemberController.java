@@ -34,4 +34,9 @@ public class MemberController {
                                      @LoginMember Member me) {
         return memberService.changeRole(memberId, request, me);
     }
+
+    @PutMapping("/members/me/fcm-token")
+    public void updateFcmToken(@RequestBody FcmTokenRequest request, @LoginMember Member me) {
+        memberService.updateFcmToken(me, request.token());
+    }
 }

@@ -63,4 +63,13 @@ public class MemberService {
         target.changeRole(request.role());
         return MemberResponse.from(target);
     }
+
+    @Transactional
+    public void updateFcmToken(Member me, String token) {
+        // 같은 폰으로 다른 팀원 로그인했던 기록이 있으면 그쪽 토큰은 지우기
+        memberRepository.findAllByFcmToken(token).forEach(m -> m.updateFcmToken(null));
+        Member member = memberRepository.findById(me.getId())
+                .orElseThrow(() -> new IllegalArgumentException("없는 팀원입니다."));
+        member.updateFcmToken(token);
+    }
 }
