@@ -23,6 +23,11 @@ public class FeeController {
         return feeService.create(teamId, request);
     }
 
+    @PostMapping("/fees/{feeId}/remind")
+    public int remindUnpaid(@PathVariable Long feeId, @LoginMember Member me) {
+        return feeService.remindUnpaid(feeId, me);   // 몇 명에게 보냈는지 돌려줌
+    }
+
     @GetMapping("/teams/{teamId}/fees")
     public List<FeeResponse> findByTeam(@PathVariable Long teamId) {
         return feeService.findByTeam(teamId);

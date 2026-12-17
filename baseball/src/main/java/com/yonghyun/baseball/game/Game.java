@@ -16,6 +16,8 @@ public class Game {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private boolean deadlineReminded;   // 마감 3시간 전 알림을 보냈는지
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id", nullable = false)
     private Team team;
@@ -46,5 +48,10 @@ public class Game {
         this.gameDate = gameDate;
         this.place = place;
         this.voteDeadline = voteDeadline;
+        this.deadlineReminded = false;
+    }
+
+    public void markDeadlineReminded() {
+        this.deadlineReminded = true;
     }
 }

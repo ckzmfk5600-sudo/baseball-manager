@@ -1,5 +1,6 @@
 package com.yonghyun.baseball.push;
 
+import com.yonghyun.baseball.common.ForbiddenException;
 import com.yonghyun.baseball.common.LoginMember;
 import com.yonghyun.baseball.member.Member;
 import lombok.RequiredArgsConstructor;
@@ -18,5 +19,13 @@ public class PushController {
     @PostMapping("/test")
     public void test(@LoginMember Member me) {
         pushService.send(me, "우리 야구단", me.getName() + "님, 알림 테스트예요 ⚾");
+    }
+
+    private final NotificationScheduler scheduler;
+
+    @PostMapping("/test-monday")
+    public void testMonday(@LoginMember Member me) {
+        if (!me.isManager()) throw new ForbiddenException("총무만 실행할 수 있어요.");
+        scheduler.mondayVoteReminder();
     }
 }

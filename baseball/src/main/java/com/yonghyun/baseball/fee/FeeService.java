@@ -3,6 +3,7 @@ package com.yonghyun.baseball.fee;
 import com.yonghyun.baseball.common.ForbiddenException;
 import com.yonghyun.baseball.member.Member;
 import com.yonghyun.baseball.member.MemberRepository;
+import com.yonghyun.baseball.push.PushService;
 import com.yonghyun.baseball.team.Team;
 import com.yonghyun.baseball.team.TeamRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ public class FeeService {
     private final PaymentRepository paymentRepository;
     private final TeamRepository teamRepository;
     private final MemberRepository memberRepository;
+    private final PushService pushService;
 
     @Transactional
     public FeeResponse create(Long teamId, FeeCreateRequest request) {
@@ -60,6 +62,8 @@ public class FeeService {
             throw new IllegalStateException("이미 납부한 팀원입니다.");
         }
         paymentRepository.save(new Payment(fee, member, fee.getAmount()));
+        pushService.send(member, "회비 납부 확인 ✅",
+                fee.getYearMonth() + " 회비 " + String.format("%,d", fee.getAmount()) + "원 납부가 확인됐어요");
     }
 
     @Transactional
@@ -88,5 +92,16 @@ public class FeeService {
 
         return new FeeStatusResponse(fee.getYearMonth(), fee.getAmount(), memberCount,
                 paid.size(), collected, fee.getAmount() * memberCount, paid, unpaid);
+    }
+
+    @Transactional(readOnly = true)
+    public int remindUnpaid(Long feeId, Member me) {
+        checkManager(feeId, me);
+        Fee fee = feeRepository.findById(feeId)
+                .orElseThrow(() -> new IllegalArgumentException("없는 회비입니다."));
+        List<Member> unpaid = memberRepository.findUnpaidMembers(fee.getTeam().getId(), feeId);
+        pushService.sendAll(unpaid, "회비 납부 안내 💰",
+                fee.getYearMonth() + " 회비 " + String.format("%,d", fee.getAmount()) + "원 납부 부탁드려요");
+        return unpaid.size();
     }
 }

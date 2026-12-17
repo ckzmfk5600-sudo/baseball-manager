@@ -1,9 +1,7 @@
 package com.yonghyun.baseball.push;
 
 import com.google.firebase.FirebaseApp;
-import com.google.firebase.messaging.FirebaseMessaging;
-import com.google.firebase.messaging.Message;
-import com.google.firebase.messaging.Notification;
+import com.google.firebase.messaging.*;
 import com.yonghyun.baseball.member.Member;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,6 +18,12 @@ public class PushService {
         Message message = Message.builder()
                 .setToken(member.getFcmToken())
                 .setNotification(Notification.builder().setTitle(title).setBody(body).build())
+                .setAndroidConfig(AndroidConfig.builder()
+                        .setPriority(AndroidConfig.Priority.HIGH)
+                        .setNotification(AndroidNotification.builder()
+                                .setChannelId("baseball_alerts")   // 앱에서 만들 "중요 알림" 채널
+                                .build())
+                        .build())
                 .build();
         try {
             FirebaseMessaging.getInstance().send(message);
